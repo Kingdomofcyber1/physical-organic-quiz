@@ -207,7 +207,7 @@ a{color:#6ee7b7;overflow-wrap:anywhere}
 <h3>🔔 إشعار مهم من الدكتورة</h3>
 <p class="notice-date">2026-12-29</p>
 <p><b>شكل الامتحان: مقالي 20 درجة محاضرة 4+8 · اختيار 40 درجة محاضرة 5+6+7</b></p>
-<p>محاضرات 1–3 ميدترم بس ومش هتيجي في الفاينل. ميكانيزمات محاضرة 4 مهمة جدًا جدًا وهتيجي مقالي، وأسئلة محاضرة 8 المجابة في آخر الملف ذاكرها كويس جدًا لأن المقالي هييجي منها. محاضرة 4 الجزء الأول في PDF «Lecture 4-1 &amp; 4-2» على الواتس والفيديو على التليجرام.</p>
+<p><b>ليه في حاجة ملغية؟</b> الدكتورة قالت في فويس الواتس إن محاضرات 1–3 كانت <b>ميدترم بس ومش جاية في الفاينل</b>. عشان كده أسئلتها محطوطة في <b>ركن على جنب من غير حذف أي سؤال</b>، للمراجعة الاختيارية بس، ومش داخلة في المنهج ولا التوقع. ميكانيزمات محاضرة 4 مهمة جدًا جدًا وهتيجي مقالي، وأسئلة محاضرة 8 المجابة في آخر الملف ذاكرها كويس جدًا لأن المقالي هييجي منها. محاضرة 4 الجزء الأول في PDF «Lecture 4-1 &amp; 4-2» على الواتس والفيديو على التليجرام.</p>
 </div>
 <div class="predicted-box" dir="rtl" lang="ar">
 <h3>🔮 وضع توقع امتحان بكرة</h3>
@@ -237,8 +237,8 @@ a{color:#6ee7b7;overflow-wrap:anywhere}
 <p id="offlineHint" class="mut" style="margin:4px 0 0"></p>
 </details>
 </details>
-<details class="tidy cancelled-box" id="cancelledCorner"><summary style="color:#fca5a5" dir="rtl" lang="ar">🚫 ركن محاضرات 1-3 الملغية — بدون حذف (71 سؤال)</summary>
-<p dir="rtl" lang="ar" class="mut">دي أسئلة محاضرات 1–3 اللي الدكتورة لغتها من الفاينل (ميدترم بس). محطوطة هنا في ركن على جنب للمراجعة الاختيارية، <b>من غير حذف أي سؤال</b> — ومنها 7 من بنك د. حنان. مش داخلة في أقسام المنهج ولا التوقع.</p>
+<details class="tidy cancelled-box" id="cancelledCorner"><summary style="color:#fca5a5" dir="rtl" lang="ar">🚫 ركن محاضرات 1-3 الملغية — ميدترم بس، مش في الفاينل، بدون حذف (71 سؤال)</summary>
+<p dir="rtl" lang="ar" class="mut"><b>ليه ملغية؟</b> الدكتورة قالت في فويس الواتس إن محاضرات 1–3 كانت <b>ميدترم بس ومش جاية في الفاينل</b>. دي أسئلتها محطوطة هنا في ركن على جنب <b>من غير حذف أي سؤال</b>، للمراجعة الاختيارية بس — ومنها 7 من بنك د. حنان. مش داخلة في أقسام المنهج ولا التوقع، عشان ما تزحمكش وانت بتذاكر للفاينل اللي على محاضرات 4–8.</p>
 <div class="home-grid" id="homeCancelled"></div></details>
 </section>
 
@@ -557,7 +557,7 @@ function explanationHtml(q){
 }
 function cardHtml(q,qi){
  let h='';
- if(q.cancelled)h+='<div class="cancelled-badge">🚫 Lectures 1–3 — cancelled from curriculum, optional review only<br><span dir="rtl" lang="ar">محاضرات 1-3 — ملغية من المنهج / خارج الامتحان — مراجعة اختيارية فقط</span></div>';
+ if(q.cancelled)h+='<div class="cancelled-badge">🚫 Lectures 1–3 — midterm only, not in the final (doctor said so); kept here without deletion, optional review only<br><span dir="rtl" lang="ar">محاضرات 1-3 — الدكتورة قالت ميدترم بس ومش جاية في الفاينل؛ موجودة من غير حذف للمراجعة الاختيارية فقط</span></div>';
  if(q.lec8_answered)h+='<div class="exam-badge">⭐ Lec 8 answered question — study very well, essay will come from these<br><span dir="rtl" lang="ar">سؤال مجاب من آخر ملف محاضرة 8 — ذاكره كويس جدًا، المقالي هييجي منه</span></div>';
  else if(q.exam_slot==='essay-lec4')h+='<div class="exam-badge">✍️🎯 Essay — Lecture 4 mechanisms (very very important)<br><span dir="rtl" lang="ar">مقالي — ميكانيزمات محاضرة 4، مهمة جدًا جدًا</span></div>';
  else if(q.exam_slot==='essay-lec8')h+='<div class="exam-badge">✍️🎯 Essay — Lecture 8 tautomerism (self-learning)<br><span dir="rtl" lang="ar">مقالي — توتومرية محاضرة 8 (تعليم ذاتي)</span></div>';
