@@ -370,6 +370,16 @@ const ESSAYS=CURRICULUM.filter(q=>q.type==='essay');
 const EXAM_ESSAY=CURRICULUM.filter(q=>q.exam_slot==='essay-lec4'||q.exam_slot==='essay-lec8')
  .sort((a,b)=>a.exam_order-b.exam_order);
 const EXAM_MCQ=CURRICULUM.filter(q=>q.exam_slot==='mcq-lec5-7');
+// Lecture/topic revision views show each repeated question ONCE (Ali
+// 2026-12-30 «ليه في اسئله في المحاضرات متكرره»): the same question
+// legitimately exists in several sources (Final 2025 + Final 2026 +
+// banks), and complete finals/source sections keep every copy, but a
+// lecture section is for revision, so duplicates collapse to one card
+// whose repeat badge still lists every source it appeared in.
+const dedupeRepeat=list=>{const seen=new Set(),out=[];
+ list.forEach(q=>{const k=q.repeat_key||q.question_en.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  if(!seen.has(k)){seen.add(k);out.push(q)}});return out};
+const EXAM_MCQ_UNIQUE=dedupeRepeat(EXAM_MCQ);
 const LEC8_ANSWERED=CURRICULUM.filter(q=>q.lec8_answered);
 // Doctor's questions own section / rest separate / Lec1-3 corner
 // (Ali 2026-12-29 22:05): 13 + 75 + 71 = 159, nothing deleted.
@@ -447,7 +457,7 @@ const VIEWS=[
  ...PREDICTED_VIEWS,
  {id:'cards-predicted',group:'predicted',cards:true,title:'🃏 كروت حفظ التوقع — اقلب وكمّل / Predicted memorize cards',data:PREDICTED_CARDS},
  {id:'exam-essay-lec4-lec8',group:'exam',title:'✍️🎯 Essay Lec 4+8 — 20 marks / مقالي محاضرة 4+8 — 20 درجة',data:EXAM_ESSAY},
- {id:'exam-mcq-lec5-7',group:'exam',title:'✅🎯 MCQ Lec 5+6+7 — 40 marks / اختيار محاضرة 5+6+7 — 40 درجة',data:EXAM_MCQ},
+ {id:'exam-mcq-lec5-7',group:'exam',title:'✅🎯 MCQ Lec 5+6+7 — 40 marks / اختيار محاضرة 5+6+7 — 40 درجة',data:EXAM_MCQ_UNIQUE},
  {id:'lec8-answered',group:'exam',title:'⭐📚 Lec 8 answered questions / أسئلة محاضرة 8 المجابة — ذاكرها كويس جدًا',data:LEC8_ANSWERED},
  {id:'doctor-questions',group:'doctor',title:'👩‍🏫 أسئلة الدكتورة — منهج 4-8 (بنك د. حنان 8 + محاضرة 8 المجابة والحالات 10) / Doctor questions',data:DOCTOR},
  {id:'doctor-hanan-curriculum',group:'doctor',title:'👩‍🏫 بنك د. حنان — جزء المنهج / Dr Hanan bank, curriculum part',data:DOCTOR_HANAN},
@@ -473,9 +483,9 @@ const VIEWS=[
    data:DATA.filter(q=>q.exam===src)})).filter(v=>v.data.length),
  ...LECTURES.map(l=>({id:'lec:'+l,group:'lecture',
    title:'📚 '+(CURRICULUM.find(q=>q.lecture===l)||{}).lecture_title+' / '+(LECTURE_AR[l]||''),
-   data:CURRICULUM.filter(q=>q.lecture===l)})),
+   data:dedupeRepeat(CURRICULUM.filter(q=>q.lecture===l))})),
  ...TOPICS_LIST.map(t=>({id:'topic:'+t,group:'topic',
-   title:'🎯 '+t+' / '+(TOPIC_AR[t]||''),data:CURRICULUM.filter(q=>q.topic===t)})),
+   title:'🎯 '+t+' / '+(TOPIC_AR[t]||''),data:dedupeRepeat(CURRICULUM.filter(q=>q.topic===t))})),
  {id:'cancelled',group:'cancelled',
   title:'🚫 ركن محاضرات 1-3 الملغية — بدون حذف / Lectures 1–3 cancelled corner, nothing deleted',data:CANCELLED},
  {id:'cancelled-repeated',group:'cancelled',
@@ -1366,7 +1376,7 @@ function markOfflineReady(ok){const el=$('offlineReady');if(!el)return;
  el.className='conn-pill '+(ok?'live':'warn')}
 async function checkOfflineReady(){try{
  if(!('caches' in window)){markOfflineReady(false);return}
- const c=await caches.open('physical-organic-quiz-v23');
+ const c=await caches.open('physical-organic-quiz-v24');
  const hit=await c.match('./index.html');
  markOfflineReady(!!hit)}catch(e){markOfflineReady(false)}}
 window.addEventListener('appinstalled',()=>{const b=$('installBtn');
@@ -1379,7 +1389,7 @@ async function downloadOffline(){
  hint.textContent='⬇ بيحمّل لبدون نت…';
  try{
   if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js');
-  const cache=await caches.open('physical-organic-quiz-v23');
+  const cache=await caches.open('physical-organic-quiz-v24');
   await cache.addAll(['./','./index.html','./manifest.webmanifest',
    './icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png']);
   hint.textContent='✅ اتحمّل — الكويز دلوقتي شغال كامل بدون نت على الجهاز ده.';markOfflineReady(true);
@@ -1400,10 +1410,10 @@ function renderHome(){
  // and kept only inside «أقسام إضافية».
  $('homeMain').innerHTML=
   card('exam-essay-lec4-lec8','✍️ مقالي محاضرة 4+8','20 درجة — ميكانيزمات + توتومرية')+
-  card('exam-mcq-lec5-7','✅ اختيار محاضرة 5+6+7','40 درجة')+
-  card('lec:Lecture 5','📚 محاضرة 5 لوحدها','Hammett equation — معادلة هاميت')+
-  card('lec:Lecture 6','📚 محاضرة 6 لوحدها','Yukawa–Tsuno + Taft + Dewar')+
-  card('lec:Lecture 7','📚 محاضرة 7 لوحدها','Heterocycles / N atoms — الحلقات غير المتجانسة')+
+  card('exam-mcq-lec5-7','✅ اختيار محاضرة 5+6+7','40 درجة — بدون تكرار')+
+  card('lec:Lecture 5','📚 محاضرة 5 لوحدها','Hammett equation — معادلة هاميت — بدون تكرار')+
+  card('lec:Lecture 6','📚 محاضرة 6 لوحدها','Yukawa–Tsuno + Taft + Dewar — بدون تكرار')+
+  card('lec:Lecture 7','📚 محاضرة 7 لوحدها','Heterocycles / N atoms — الحلقات غير المتجانسة — بدون تكرار')+
   card('finals-2026-2025','🔁 متكرر فاينل 2026+2025','محاضرات 4-8')+
   card('doctor-questions','👩‍🏫 أسئلة الدكتورة','بنك د. حنان 8 + محاضرة 8 المجابة والحالات 10')+
   card('rest-questions','📚 باقي الأسئلة','باقي منهج 4-8 لوحده')+
