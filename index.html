@@ -211,6 +211,17 @@ a{color:#6ee7b7;overflow-wrap:anywhere}
 <div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><i id="prog" style="width:0%"></i></div>
 </header>
 
+<section class="card" id="installCard" dir="rtl" lang="ar" aria-label="تثبيت التطبيق والعمل بدون نت">
+<h3 style="margin:0 0 6px">📲 ثبّت الكويز كتطبيق — ويشتغل بدون نت</h3>
+<p class="mut" style="margin:0 0 10px">دوس «ثبّت التطبيق» هيظهر على شاشتك زي أي تطبيق، وكل الأسئلة هتشتغل أوفلاين. <span id="netPill" class="conn-pill live" role="status">● متصل</span> <span id="offlineReady" class="conn-pill" role="status">⏳ بيجهّز الأوفلاين…</span></p>
+<div class="tidy-row">
+<button id="installBtn" class="alt" type="button" style="min-height:48px;font-size:1.05rem">📲 ثبّت التطبيق</button>
+<button id="offlineBtn" class="alt" type="button" style="min-height:48px;font-size:1.05rem">⬇ حمّل لبدون نت (أوفلاين)</button>
+</div>
+<p id="installHint" class="mut" style="margin:8px 0 0">أندرويد كروم: ⋮ ← «تثبيت التطبيق» · آيفون سفاري: مشاركة ← «إضافة إلى الشاشة الرئيسية»</p>
+<p id="offlineHint" class="mut" style="margin:4px 0 0"></p>
+</section>
+
 <section class="card home" aria-label="Organized home">
 <div class="notice" id="examNotice" dir="rtl" lang="ar" role="alert">
 <button type="button" class="notice-close" id="examNoticeClose" aria-label="إغلاق الإشعار">✕</button>
@@ -238,14 +249,6 @@ a{color:#6ee7b7;overflow-wrap:anywhere}
 <div class="home-grid" id="homeTopics"></div></details>
 <label><b dir="rtl" lang="ar">كل الأقسام</b><select id="examFilter"></select></label>
 <p id="examMeta" class="mut" style="margin:6px 0 0"></p>
-<details class="tidy"><summary dir="rtl" lang="ar">تثبيت / بدون نت <span id="netPill" class="conn-pill live" role="status">● Online</span></summary>
-<div class="tidy-row">
-<button id="installBtn" class="alt" type="button">📲 ثبّت التطبيق</button>
-<button id="offlineBtn" class="alt" type="button">⬇ حمّل لبدون نت</button>
-</div>
-<p id="installHint" class="mut" style="margin:8px 0 0">Android ⋮ → Install app · iPhone Share → Add to Home Screen</p>
-<p id="offlineHint" class="mut" style="margin:4px 0 0"></p>
-</details>
 </details>
 <details class="tidy cancelled-box" id="cancelledCorner"><summary style="color:#fca5a5" dir="rtl" lang="ar">🚫 ركن محاضرات 1-3 الملغية — ميدترم بس، مش في الفاينل، بدون حذف (71 سؤال)</summary>
 <p dir="rtl" lang="ar" class="mut"><b>ليه ملغية؟</b> الدكتورة قالت في فويس الواتس إن محاضرات 1–3 كانت <b>ميدترم بس ومش جاية في الفاينل</b>. دي أسئلتها محطوطة هنا في ركن على جنب <b>من غير حذف أي سؤال</b>، للمراجعة الاختيارية بس — ومنها 7 من بنك د. حنان. مش داخلة في أقسام المنهج ولا التوقع، عشان ما تزحمكش وانت بتذاكر للفاينل اللي على محاضرات 4–8.</p>
@@ -254,12 +257,12 @@ a{color:#6ee7b7;overflow-wrap:anywhere}
 
 <div id="installModal" role="dialog" aria-modal="true" aria-label="Install app" style="position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.72);display:none;align-items:center;justify-content:center;padding:16px">
 <div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:16px;max-width:420px;width:100%;padding:20px">
-<h3 style="margin:0 0 10px">📲 Install app on this device</h3>
-<p><b>Android (Chrome):</b> tap ⋮ menu → <b>Install app</b> (or Add to Home screen).</p>
-<p><b>iPhone (Safari):</b> tap Share → <b>Add to Home Screen</b>.</p>
-<p><b>Desktop (Chrome/Edge):</b> click the install icon in the address bar.</p>
-<p class="mut">After installing, the quiz opens like a normal app and works fully offline.</p>
-<p style="text-align:right"><button id="installModalClose" class="alt" type="button">Close</button></p>
+<div dir="rtl" lang="ar"><h3 style="margin:0 0 10px">📲 تثبيت التطبيق على الجهاز ده</h3>
+<p><b>أندرويد (كروم):</b> دوس ⋮ فوق ← <b>«تثبيت التطبيق»</b> (أو «إضافة إلى الشاشة الرئيسية») ← ثبّت.</p>
+<p><b>آيفون (سفاري):</b> دوس زر المشاركة ← <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>
+<p><b>كمبيوتر (كروم/إيدج):</b> دوس أيقونة التثبيت في شريط العنوان.</p>
+<p class="mut">بعد التثبيت الكويز هيفتح زي أي تطبيق وهيشتغل كامل بدون نت. لو خيار التثبيت مش ظاهر، حدّث الصفحة مرة وانت متصل بالنت وبعدين جرّب تاني.</p>
+<p style="text-align:left"><button id="installModalClose" class="alt" type="button">إغلاق</button></p></div>
 </div></div>
 
 <section id="start" class="card">
@@ -1350,23 +1353,36 @@ let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 function updateNetPill(){
  const on=navigator.onLine,pill=$('netPill');
- pill.textContent=on?'● Online':'○ Offline — quiz still works';
+ pill.textContent=on?'● متصل':'○ بدون نت — الكويز شغال';
  pill.className='conn-pill '+(on?'live':'off');
  updateConnStatus();
 }
 window.addEventListener('online',()=>{updateNetPill();syncRefreshStatus();
  if(code&&player&&!soloMode)savePlayer(true)});
 window.addEventListener('offline',updateNetPill);
+function markOfflineReady(ok){const el=$('offlineReady');if(!el)return;
+ el.textContent=ok?'✅ جاهز بدون نت':'⏳ بيجهّز الأوفلاين…';
+ el.className='conn-pill '+(ok?'live':'warn')}
+async function checkOfflineReady(){try{
+ if(!('caches' in window)){markOfflineReady(false);return}
+ const c=await caches.open('physical-organic-quiz-v21');
+ const hit=await c.match('./index.html');
+ markOfflineReady(!!hit)}catch(e){markOfflineReady(false)}}
+window.addEventListener('appinstalled',()=>{const b=$('installBtn');
+ if(b)b.textContent='✅ التطبيق متثبت';markOfflineReady(true)});
+if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){
+ document.addEventListener('DOMContentLoaded',()=>{const b=$('installBtn');
+  if(b)b.textContent='✅ التطبيق متثبت'})}
 async function downloadOffline(){
  const hint=$('offlineHint');
- hint.textContent='⬇ Downloading for offline…';
+ hint.textContent='⬇ بيحمّل لبدون نت…';
  try{
   if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js');
-  const cache=await caches.open('physical-organic-quiz-v18');
+  const cache=await caches.open('physical-organic-quiz-v21');
   await cache.addAll(['./','./index.html','./manifest.webmanifest',
    './icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png']);
-  hint.textContent='✅ Downloaded — the quiz now works fully offline on this device.';
- }catch(e){hint.textContent='Offline download failed here — install the app or keep this tab open.'}
+  hint.textContent='✅ اتحمّل — الكويز دلوقتي شغال كامل بدون نت على الجهاز ده.';markOfflineReady(true);
+ }catch(e){hint.textContent='التحميل للأوفلاين فشل هنا — ثبّت التطبيق أو خلي الصفحة دي مفتوحة، وجرّب وانت متصل بالنت.'}
 }
 /* ===== Organized home cards ===== */
 function homeCard(viewId,title,sub,count){
@@ -1542,7 +1558,7 @@ function init(){
  filterView(savedView,true);
  setMode(savedView.startsWith('predicted-')||savedMode==='exam'?'exam':'study');
  renderBoard();updateNotifToggles();updateNetPill();renderNotifCenter();
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(checkOfflineReady).catch(()=>markOfflineReady(false));else markOfflineReady(false);
 }
 init();
 </script></body></html>
