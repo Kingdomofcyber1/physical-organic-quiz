@@ -28,7 +28,7 @@ label{display:block;max-width:100%}
 .hidden{display:none!important}
 .ar{direction:rtl;text-align:right}
 .mut{color:#cbd5e1}
-.bar{height:10px;background:#1e293b;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#10b981;border-radius:99px}
+.bar{height:10px;background:#1e293b;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#10b981;border-radius:99px;transition:width .25s ease}
 .qcard{scroll-margin-top:92px}
 .qcard.current{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.45)}
 .src{color:#e8b64c;font-size:.85rem;font-weight:800}
@@ -207,7 +207,8 @@ a{color:#6ee7b7;overflow-wrap:anywhere}
 <h1>⚗️ Physical Organic Chemistry Quiz</h1>
 <p class="mut" id="subtitle">CHM3113 · <span dir="rtl" lang="ar">المنهج محاضرات 4–8</span></p>
 <p style="margin:4px 0">Score <b id="score">0/0</b> · Timer <b id="timer">00:00</b> · <span id="who"></span></p>
-<div class="bar"><i id="prog" style="width:0%"></i></div>
+<p class="mut" id="progLabel" style="margin:6px 0 4px">Progress / <span dir="rtl" lang="ar">التقدم: جاوبت 0 من 0 (0%)</span></p>
+<div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><i id="prog" style="width:0%"></i></div>
 </header>
 
 <section class="card home" aria-label="Organized home">
@@ -519,13 +520,22 @@ function gradableItems(){return currentView.data.filter(q=>q.type==='mcq')}
 function scoreOf(items){let s=0,w=0,a=0;(items||gradableItems()).forEach(q=>{
  if(answers[q.id]!==undefined){a++;answers[q.id]===q.correct_index?s++:w++}});return{s,w,a}}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function setProgress(done,total){
+ const pct=total?Math.min(100,Math.max(0,Math.round(done/total*100))):0;
+ $('prog').style.width=pct+'%';
+ $('progBar').setAttribute('aria-valuenow',pct);
+ $('progLabel').innerHTML='Progress: answered '+done+' of '+total+' ('+pct+'%) · '+
+  '<span dir="rtl" lang="ar">التقدم: جاوبت '+done+' من '+total+' ('+pct+'%)</span>';
+}
 function updateScore(){
  const g=gradableItems(),sc=scoreOf(g);
  const pm=predictedMarks();
  if(pm){$('score').textContent=pm.total+'/60 · اختيار '+pm.mcqMarks+'/40 · مقالي '+pm.essayMarks+'/20';
-  $('prog').style.width=Math.max(2,pm.answered/20*100)+'%';return}
+  const essayDone=currentView.data.filter(q=>q.type==='essay'&&
+   selfCheck[currentView.id+':'+q.id]!==undefined).length;
+  setProgress(pm.answered+essayDone,currentView.data.length);return}
  $('score').textContent=sc.s+'/'+g.length+(sc.a?' · answered '+sc.a:'');
- $('prog').style.width=(g.length?Math.max(2,sc.a/g.length*100):0)+'%';
+ setProgress(sc.a,g.length);
 }
 function defectHtml(q){
  if(!q.defect)return '';
@@ -1341,7 +1351,7 @@ async function downloadOffline(){
  hint.textContent='⬇ Downloading for offline…';
  try{
   if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js');
-  const cache=await caches.open('physical-organic-quiz-v15');
+  const cache=await caches.open('physical-organic-quiz-v16');
   await cache.addAll(['./','./index.html','./manifest.webmanifest',
    './icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png']);
   hint.textContent='✅ Downloaded — the quiz now works fully offline on this device.';
@@ -1363,6 +1373,9 @@ function renderHome(){
  $('homeMain').innerHTML=
   card('exam-essay-lec4-lec8','✍️ مقالي محاضرة 4+8','20 درجة — ميكانيزمات + توتومرية')+
   card('exam-mcq-lec5-7','✅ اختيار محاضرة 5+6+7','40 درجة')+
+  card('lec:Lecture 5','📚 محاضرة 5 لوحدها','Hammett equation — معادلة هاميت')+
+  card('lec:Lecture 6','📚 محاضرة 6 لوحدها','Yukawa–Tsuno + Taft + Dewar')+
+  card('lec:Lecture 7','📚 محاضرة 7 لوحدها','Heterocycles / N atoms — الحلقات غير المتجانسة')+
   card('finals-2026-2025','🔁 متكرر فاينل 2026+2025','محاضرات 4-8')+
   card('doctor-questions','👩‍🏫 أسئلة الدكتورة','بنك د. حنان 8 + محاضرة 8 المجابة والحالات 10')+
   card('rest-questions','📚 باقي الأسئلة','باقي منهج 4-8 لوحده')+
