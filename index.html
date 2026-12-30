@@ -293,7 +293,7 @@ a{color:#6ee7b7;overflow-wrap:anywhere}
 <button type="button" class="alt" id="essayJumpBtn">✍️ Essay questions ↓</button>
 <button type="button" class="alt" id="shuffleBtn" aria-pressed="false">🔀 Shuffle: Off</button>
 <button type="button" class="alt" id="wrongBtn" aria-pressed="false">❌ Wrong only: Off</button>
-<button type="button" class="alt" id="resetBtn">Reset</button>
+<button type="button" class="alt" id="resetBtn">🔄 ابدأ القسم من جديد / Reset section</button>
 </div>
 <p class="legend" aria-label="Question grid colour legend">
 <span><i class="lg-grey"></i>Not answered / <span dir="rtl" lang="ar">لم يُجَب</span></span>
@@ -497,8 +497,11 @@ function groupedOptions(excludeAll){
   '</optgroup>').join('')}
 let currentView=VIEWS[0],mode='study',finished=false,sec=0,timer=null;
 let player='',code='',soloMode=false,idx=0,shuffleOn=false,wrongOnly=false;
-let answers={};try{answers=JSON.parse(localStorage.getItem('poAnswers')||'{}')}catch(e){answers={}}
-let selfCheck={};try{selfCheck=JSON.parse(localStorage.getItem('poPredictedSelf')||'{}')}catch(e){selfCheck={}}
+/* Fresh-entry rule (Ali 2026-12-30): answers are session-only and
+   cleared on every section entry, so progress starts at 0 and no
+   question appears pre-solved. Purge legacy persisted answers. */
+let answers={},selfCheck={};
+try{localStorage.removeItem('poAnswers');localStorage.removeItem('poPredictedSelf')}catch(e){}
 const PREDICTED_SECONDS=3600;
 function predictedMarks(){
  if(!currentView.predicted)return null;
@@ -560,7 +563,7 @@ function explanationHtml(q){
  const show=mode==='study'||finished;
  if(q.type==='study'||q.type==='essay'){
   return '<button type="button" class="alt revealBtn" data-id="'+esc(q.id)+'">Show model answer / إظهار الحل النموذجي</button>'+
-   '<div class="exp'+(show&&mode==='study'&&currentView.id!=='all'&&!currentView.predicted?'':' hidden')+'" id="exp-'+esc(q.id)+'">'+defectHtml(q)+
+   '<div class="exp hidden" id="exp-'+esc(q.id)+'">'+defectHtml(q)+
    (q.essay_html?q.essay_html:
     '<div class="essay-frame"><div class="ef-step"><span class="ef-num">✓</span>'+
     '<div class="ef-body"><p style="white-space:pre-wrap">'+esc(q.model_answer_en||q.explanation_en)+'</p></div></div>'+
@@ -659,14 +662,12 @@ function render(){
  document.querySelectorAll('#grid [data-go]').forEach(b=>b.onclick=()=>goTo(+b.dataset.go));
  document.querySelectorAll('#qlist [data-self]').forEach(b=>b.onclick=()=>{
   selfCheck[currentView.id+':'+b.dataset.self]=+b.dataset.v;
-  try{localStorage.setItem('poPredictedSelf',JSON.stringify(selfCheck))}catch(e){}
   render()});
  updateScore();
 }
 function select(id,j){
  const q=DATA.find(x=>x.id===id);if(!q)return;
  answers[id]=j;
- try{localStorage.setItem('poAnswers',JSON.stringify(answers))}catch(e){}
  const items=viewItems();idx=Math.max(0,items.findIndex(x=>x.id===id));
  render();savePlayer(false);
 }
@@ -689,19 +690,27 @@ function setMode(m){
  try{localStorage.setItem('poMode:'+location.pathname,m)}catch(e){}
  render();
 }
+function clearViewState(v){
+ v.data.forEach(q=>{delete answers[q.id];delete selfCheck[v.id+':'+q.id]});
+}
 function filterView(id,fromInit){
  const v=VIEWS.find(x=>x.id===id);if(!v)return;
  currentView=v;idx=0;finished=false;$('results').classList.add('hidden');
- if(v.predicted&&!fromInit){
-  // Fresh timed simulation: clear this model's answers/self-check,
-  // force exam mode (answers hidden until Finish), restart the clock.
-  v.data.forEach(q=>{delete answers[q.id];delete selfCheck[v.id+':'+q.id]});
-  try{localStorage.setItem('poAnswers',JSON.stringify(answers));
-   localStorage.setItem('poPredictedSelf',JSON.stringify(selfCheck))}catch(e){}
-  sec=0;$('timer').textContent=fmt(PREDICTED_SECONDS);
+ /* Every section entry starts fresh: 0 progress, nothing pre-solved,
+    timer reset, wrong-only/shuffle off (they would hide questions). */
+ clearViewState(v);
+ sec=0;wrongOnly=false;shuffleOn=false;order=null;
+ const wb=$('wrongBtn'),sb=$('shuffleBtn');
+ if(wb){wb.textContent='❌ Wrong only: Off';wb.setAttribute('aria-pressed','false')}
+ if(sb){sb.textContent='🔀 Shuffle: Off';sb.setAttribute('aria-pressed','false')}
+ $('timer').textContent=v.predicted?fmt(PREDICTED_SECONDS):'00:00';
+ if(v.predicted){
+  // Fresh timed simulation: force exam mode (answers hidden until Finish).
   mode='exam';
   $('studyBtn').classList.remove('mode-active');$('studyBtn').classList.add('alt');
+  $('studyBtn').setAttribute('aria-pressed','false');
   $('examBtn').classList.add('mode-active');$('examBtn').classList.remove('alt');
+  $('examBtn').setAttribute('aria-pressed','true');
  }
  const sel=$('examFilter');if(sel&&sel.value!==id)sel.value=id;
  document.querySelectorAll('.home-card[data-view]').forEach(c=>
@@ -737,9 +746,9 @@ function finish(){
  $('results').scrollIntoView({behavior:'smooth'});
 }
 function resetQuiz(){
- if(!confirm('Reset your current answers and timer?'))return;
- answers={};sec=0;finished=false;idx=0;$('timer').textContent='00:00';
- try{localStorage.removeItem('poAnswers')}catch(e){}
+ if(!confirm('ابدأ القسم ده من جديد؟ هتتمسح إجابات القسم الحالي والتايمر. / Reset this section?'))return;
+ clearViewState(currentView);sec=0;finished=false;idx=0;
+ $('timer').textContent=currentView.predicted?fmt(PREDICTED_SECONDS):'00:00';
  $('results').classList.add('hidden');render();savePlayer(true);
 }
 /* ===== Friend challenge: entry, codes, leaderboard ===== */
@@ -941,6 +950,8 @@ function begin(){
  if(!player){entryError('Enter your name.','createName');return}
  if(!isValidCode(code)){entryError('Enter a valid challenge code like PO-ABC234.','joinCode');return}
  clearEntryError();rememberEntry();
+ clearViewState(currentView);sec=0;finished=false;idx=0;
+ $('timer').textContent=currentView.predicted?fmt(PREDICTED_SECONDS):'00:00';
  $('start').classList.add('hidden');$('quiz').classList.remove('hidden');
  $('who').innerHTML='<bdi>'+esc(player)+'</bdi> · <bdi dir="ltr">'+esc(code)+'</bdi>'+(soloMode?' · solo':'');
  showShare();render();unlockJoinAlertAudio();
@@ -1351,7 +1362,7 @@ async function downloadOffline(){
  hint.textContent='⬇ Downloading for offline…';
  try{
   if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js');
-  const cache=await caches.open('physical-organic-quiz-v16');
+  const cache=await caches.open('physical-organic-quiz-v17');
   await cache.addAll(['./','./index.html','./manifest.webmanifest',
    './icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png']);
   hint.textContent='✅ Downloaded — the quiz now works fully offline on this device.';
